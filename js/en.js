@@ -703,7 +703,7 @@ const EN={
  '你是一個普通的上班族。最近比較常去一間女僕店。':'You work a normal office job. Lately you’ve been going to a maid café a lot.',
  '下班':'Clock out',
  '繼續上次的地方':'Continue',
- '約 # 分鐘，# 種結局。故事裡有人很累、睡不好，沒有自傷畫面。':'About # minutes, # endings. Someone in this story is worn out and can’t sleep. No self-harm is shown.',
+ '約 # 分鐘，# 種結局。':'About # minutes, # endings.',
 
  '到了沒':'you there yet',
  '看過 # / # 種結局。下次換一種方式對她，結果會不一樣。再玩一次，拍立得可以翻面。':'Endings seen: # / #. Treat her differently and it ends differently. Play again and you can flip the polaroids.',
