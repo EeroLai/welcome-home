@@ -23,7 +23,7 @@ const MOODS={
   tease:{lid:.55,shade:.9,browY:-.35,cock:1.3,curve:.75,mw:.8,gx:2,nod:3,tilt:-.02,say:{m:.45,mw:.74}},
   shy:{lid:.76,blush:1,brow:.16,gx:-13,gy:6,curve:.5,mw:.6,tilt:-.035,nod:8,blink:2.2,say:{m:.42,mw:.58,mc:-.2}},
   wow:{lid:1.3,browY:1.3,m:.8,mw:.56,mc:-.3,nod:-4,after:{lid:1.24,browY:1.1,m:.3,mw:.5,mc:-.3}},
-  think:{gx:13,gy:-8,lid:1.02,browY:.5,cock:.5,curve:.1,mw:.62,tilt:.045,say:{m:.42,mw:.6,mc:-.55}},
+  think:{gx:13,gy:-4,lid:1.02,browY:.5,cock:.5,curve:.1,mw:.62,tilt:.045,say:{m:.42,mw:.6,mc:-.55}},
   serious:{lid:.8,browY:-.5,curve:-.1,mw:.7,nod:2,blink:6,say:{m:.4,mw:.62,mc:-1}},
   // 累、低落、不安。動作要小，但是臉看得出來
   tired:{lid:.62,curve:.1,brow:.11,mw:.76,nod:7,gy:3,blink:2.6,say:{m:.34,mw:.68,mc:-.8}},

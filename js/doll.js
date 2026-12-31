@@ -24,6 +24,8 @@ const RIG_OF={yuan:{hairR:{head:1,depth:.45},hairL:{head:1,depth:.45}}};
 const MAX_W=1200; // 部件本身的解析度大約這麼寬，畫更大不會更清楚
 const FACE_DEPTH={head:1,depth:.7};
 const NECK=[1040,690];
+const GAZE=13; // 眼珠最多往旁邊移多少。再多就會被眼角切掉
+const WHITE=['#b8a3bd','#e6d8e4','#fbf0f5']; // 眼白，從上到下
 const LINE_BEND=11,LINE_HALF=33; // 閉嘴線的弧度：嘴角比中間高多少、一半多寬
 
 const Doll=(()=>{
@@ -138,7 +140,12 @@ const Doll=(()=>{
       eyeCtx.setTransform(k,0,0,k,-white.x*k,(room-white.y)*k);
       strips(eyeCtx,white,x=>{const{e,up,size}=lidOf(x);return e.up+up-e.up*size-white.h*(1-size)},x=>lidOf(x).size);
       eyeCtx.globalCompositeOperation='source-atop';
-      paint(eyeCtx,g('iris'),{dx:now.gx,dy:now.gy+shut*4});
+      // PSD 眼珠後面的眼白是自動補的，灰灰的還留著舊眼珠的輪廓，眼珠一移開就看得到。整塊重新上色：上面是眼皮的陰影，下面是白的
+      const lidY=white.y+Math.max(0,shut)*tall*.8,clean=eyeCtx.createLinearGradient(0,lidY,0,lidY+tall*.8);
+      WHITE.forEach((c,i)=>clean.addColorStop(i/(WHITE.length-1),c));eyeCtx.fillStyle=clean;eyeCtx.fillRect(white.x-2,white.y-room,white.w+4,white.h+room*2);
+      // 眼珠平常偏內側。往旁邊看的時候要先回到眼睛正中間再移，不然一隻擠在眼角、一隻在中間，會像歪掉
+      const iris=g('iris'),gaze=clamp(now.gx,-GAZE,GAZE),inset=white.x+white.w/2-iris.x-iris.w/2;
+      paint(eyeCtx,iris,{dx:gaze+inset*Math.abs(gaze)/GAZE,dy:Math.max(-4,now.gy)+shut*4});
       ctx.globalAlpha=show;ctx.drawImage(eye,white.x,white.y-room,white.w,eye.height/k);ctx.globalAlpha=1;
     }
     // 下睫毛：跟著下眼皮往上，笑到瞇起來的時候被擠掉，看不到

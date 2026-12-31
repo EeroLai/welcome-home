@@ -284,7 +284,6 @@ const EN={
  '你沒有追到她。你們都有好一點。':'You didn’t get the girl. You’re both doing a little better.',
  '去了':'Visits',
  '# 次':'#',
- '花了':'Spent',
  '你以為她喜歡你的證據':'Proof that she liked you, you thought',
  '她跟我說她想吃什麼':'She told me what she wanted to eat',
  '她記得我的位子':'She remembers my seat',
