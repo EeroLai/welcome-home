@@ -44,7 +44,7 @@ const hint=()=>({swap:'說出來不是錯。說完以後怎麼做，她一直有
 const TOTAL=Object.keys(END).length;
 const proof=(who,list)=>list.length?`<div class="evi"><p>你以為${who}喜歡你的證據</p><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
 const V={
- start(){const s=get().S;return full(`<div class="hero">${VW.street()}</div><div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}<p class="fine">約 10 分鐘，有 ${TOTAL} 種結局。有音樂和日文語音，右上角可以調。故事會談到憂鬱，沒有自傷畫面。登場角色都是成年人。</p><p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
+ start(){const s=get().S;return full(`<div class="hero">${VW.street()}</div><div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}<p class="fine">約 10 分鐘，${TOTAL} 種結局。故事裡有人很累、睡不好，沒有自傷畫面。</p><p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
  talk(){return scene('button',`${line(S.now)}${S.auto?'':`<span class="more">${S.i<=4?'<i class="touch">點一下繼續</i><i class="mouse">點一下，或按空白鍵</i>':''}</span>`}`).replace('class="screen"','class="screen tap"')},
  choose(){return box(line(S.now),picks(opts().map((o,j)=>['pick',j,o[0]])))},
  where(){return box('<p>要去哪裡？</p>',picks([['to','home','回家'],['to','eat','去吃飯'],['to','cafe','女僕店']]))},

@@ -299,3 +299,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 :lang(en) .over.down{writing-mode:horizontal-tb}
 :lang(en) .ink .gap{width:.3em}
 :lang(en) :is(.sail,.title) :is(h1,p){text-wrap:balance}
+/* 標題頁的小字：淡一點、小一點，不要搶過標題 */
+#full .title .fine{font-size:12.5px;line-height:1.55;color:#ab9bae;text-wrap:balance}
+#full .title .credit{margin-top:-8px}
+@media (min-width:1000px) and (min-height:500px){#full .title .fine{font-size:14px}}
