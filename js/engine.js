@@ -1,5 +1,7 @@
 // ===== 狀態 =====
-const KEY='maidlove3',get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+// 網址有 ?test 的時候紀錄存在另一格，面板在 test.js
+const TEST=/[?&]test\b/.test(globalThis.location?.search||'');
+const KEY='maidlove3'+(TEST?'-test':''),get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 let P={runs:0,...get()};delete P.S;
 // 看過的句子記在另一格，每句只記一個短代碼。改過的句子代碼會不一樣，所以算沒看過
 const READ=KEY+'-read',codeOf=t=>{let h=5381;for(const c of t)h=(Math.imul(h,33)^c.codePointAt(0))>>>0;return h.toString(36)};

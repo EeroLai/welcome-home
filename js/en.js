@@ -705,6 +705,7 @@ const EN={
  '你是一個普通的上班族。最近比較常去一間女僕店。':'You work a normal office job. Lately you’ve been going to a maid café a lot.',
  '下班':'Clock out',
  '繼續上次的地方':'Continue',
+ '約 # 分鐘，看過 # / # 種結局。':'About # minutes. Endings seen: # / #.',
  '約 # 分鐘，# 種結局。':'About # minutes, # endings.',
 
  '到了沒':'you there yet',

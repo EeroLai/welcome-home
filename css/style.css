@@ -100,6 +100,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .heard::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:2px;background:var(--pink)}
 .langs.away{visibility:hidden}
 @keyframes heard{from{opacity:0;transform:translateY(6px)}}
+.tally{display:inline-block;margin-left:.5em;white-space:nowrap;letter-spacing:.12em}.tally i{font-style:normal;color:#6d5569}.tally .on{color:var(--pink)}
 .guests{position:absolute;z-index:2;left:max(12px,var(--safe-l));top:calc(10px + var(--safe-t));display:flex;gap:8px}
 .guests button{min-height:44px;padding:0 14px;border-radius:22px;background:#241a28cc;color:#f3e6ee;font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
 .title{position:relative;z-index:1;min-height:100%;display:grid;gap:14px;align-content:end;padding:30px max(20px,var(--safe-l)) calc(26px + var(--safe-b))}
