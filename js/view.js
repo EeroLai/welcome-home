@@ -44,17 +44,25 @@ const full=(h,c='')=>`<div id="full" class="${c}">${h}</div>`;
 const hint=()=>({swap:'說出來不是錯。說完以後怎麼做，她一直有在看。',gone:S.nk&&S.nk!='slept'?'那則限動，你有看到。她其實看得到誰看過。':'週三的半夜，她發過一則限動。你那時候睡著了。',hund:'你沒有走，也沒有往前。',ruri:'宵不在的那天，你馬上就找了別人。'})[S.e]||'';
 const TOTAL=Object.keys(END).length;
 const proof=(who,list)=>list.length?`<div class="evi"><p>你以為${who}喜歡你的證據</p><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
-// 七種結局都看過，標題頁就會有人，會跟著游標看。預設是宵一個人穿女僕裝，可以換衣服（只有宵有日常服）、換人
-const foundEnds=()=>Object.keys(END).filter(k=>(P.ends||[]).includes(k)).length,allSeen=()=>foundEnds()==TOTAL;
-// 看過結局的人，標題頁寫看過幾種，一種一顆愛心
-const tally=()=>{const n=foundEnds();return n?`<p class="fine">約 10 分鐘，看過 ${n} / ${TOTAL} 種結局。<span class="tally" aria-hidden="true">${'<i class="on">♥</i>'.repeat(n)}${'<i>♥</i>'.repeat(TOTAL-n)}</span></p>`:`<p class="fine">約 10 分鐘，${TOTAL} 種結局。</p>`};
-const guests=()=>{
-  const{who='yoi',wear='maid'}=P.title||{},yoi=doll(wear=='maid'?'yuzu':'yuan','soft',{watch:1,light:'room'}),ruri=doll('hiyo','fake',{watch:1,light:'room'});
-  return`<div class="duo ${who}">${{yoi,ruri,both:yoi+ruri}[who]}</div>`;
+// 看過的結局會讓標題頁多東西：走完一次有去店裡的，宵就會出現；「到家跟我說」可以換日常服；「換推了喔」可以換成琉璃；七種都看過，兩個人一起
+const found=k=>(P.ends||[]).includes(k),foundEnds=()=>Object.keys(END).filter(found).length;
+const onTitle=()=>{
+  const all=[Object.keys(END).some(k=>k!='shore'&&found(k))&&'yoi',found('ruri')&&'ruri',foundEnds()==TOTAL&&'both'].filter(Boolean),{who,wear}=P.title||{};
+  return{all,who:all.includes(who)?who:all[0]||'',wear:wear=='casual'&&found('grad')?'casual':'maid'};
 };
-const guestButtons=()=>`<div class="guests">${P.title?.who=='ruri'?'':'<button data-a="wear">換衣服</button>'}<button data-a="guest">換人</button></div>`;
+const guests=()=>{
+  const{all,who,wear}=onTitle();if(!who)return['',''];
+  const yoi=doll(wear=='maid'?'yuzu':'yuan','soft',{watch:1,light:'room'}),ruri=doll('hiyo','fake',{watch:1,light:'room'});
+  return[`<div class="duo ${who}">${{yoi,ruri,both:yoi+ruri}[who]}</div>`,`<div class="guests">${found('grad')&&who!='ruri'?'<button data-a="wear">換衣服</button>':''}${all.length>1?'<button data-a="guest">換人</button>':''}</div>`];
+};
+// 第一次看到這個結局的時候，說標題頁多了什麼
+const gift=()=>!S.first?'':foundEnds()==TOTAL?'標題頁，她們兩個可以一起出現了。':S.e=='grad'?'標題頁的宵，可以換衣服了。':S.e=='ruri'?'琉璃也來標題頁了，可以換人。':S.e!='shore'&&Object.keys(END).filter(k=>k!='shore'&&found(k)).length==1?'標題頁好像有人。':'';
+// 看過結局的人，標題頁寫看過幾種，一種一顆愛心，點了看清單
+const tally=()=>{const n=foundEnds();return n?`<button class="count" data-a="ends"><span>看過 ${n} / ${TOTAL} 種結局</span><span class="tally" aria-hidden="true">${'<i class="on">♥</i>'.repeat(n)}${'<i>♥</i>'.repeat(TOTAL-n)}</span></button>`:`<p class="fine">約 10 分鐘，${TOTAL} 種結局。</p>`};
+// 清單：沒看過的不寫名字，只給提示
+const endList=()=>full(`<h2>結局</h2><ul class="ends">${Object.entries(END).map(([k,[name,line,tip]])=>found(k)?`<li class="on"><b>${name}</b><span>${line}</span></li>`:`<li><b>？？？</b><span>${tip}</span></li>`).join('')}</ul><button class="go" data-a="again">回到標題</button>`,'out list');
 const V={
- start(){const s=get().S;return full(`<div class="hero">${VW.street()}${allSeen()?guests():''}</div>${allSeen()?guestButtons():''}<div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}${tally()}<p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
+ start(){if(S.list)return endList();const s=get().S,[who,buttons]=guests();return full(`<div class="hero">${VW.street()}${who}</div>${buttons}<div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}${tally()}<p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
  talk(){return scene('button',`${line(S.now)}${S.auto?'':`<span class="more">${S.i<=4?'<i class="touch">點一下繼續</i><i class="mouse">點一下，或按空白鍵</i>':''}</span>`}`).replace('class="screen"','class="screen tap"')},
  choose(){return box(line(S.now),picks(opts().map((o,j)=>['pick',j,o[0]])))},
  where(){return box('<p>要去哪裡？</p>',picks([['to','home','回家'],['to','eat','去吃飯'],['to','cafe','女僕店']]))},
@@ -63,4 +71,4 @@ const V={
  wait(){return box('<p>餐還沒來。她在別桌。</p>',picks(Object.entries(W).map(([k,x])=>['do',k,x.t])))},
  photo(){const n=note(),b=S.flip;return full(`<h2>${b?'她沒有寫出來的':'拍立得'}</h2><button class="film" ${ng()?'data-a="flip"':'data-a="none"'} aria-label="拍立得">${b?`<span class="back"><em class="ink" ${FILTER}>${ink(T(n[2]),4)}</em></span><strong class="edge"></strong>`:card(posed(),{over:n[0],under:n[1]})}</button>${ng()?'<p class="fine">點照片可以翻面。</p>':''}<button class="go" data-a="keep">收進皮夾</button>`,'room shot')},
  home(){return full(`<h2>回到家，晚上 9:20</h2><p>你把拍立得靠在檯燈旁邊。</p><p>她下次上班是明天，18:00。</p><button class="go" data-a="end">設鬧鐘</button>`,'room')},
- fin(){const e=END[S.e],n=foundEnds();return full(`${S.e=='grad'?`<div class="meet">${doll('yuan','calm')}</div>`:''}<div class="sail end"><p>結局</p><h1>${e[0]}</h1><p class="goal">${e[1]}</p>${S.x?`<p class="times"><span>去了</span><b>${S.x} 次</b></p>`:''}${hint()?`<p class="hint">${hint()}</p>`:''}${proof(S.ev2.length?'宵':'她',S.ev)}${proof('琉璃',S.ev2)}<p class="fine">看過 ${n} / ${TOTAL} 種結局。${n<TOTAL?'下次換一種方式對她，結果會不一樣。':'你全部都看過了。'}${P.runs==1&&S.x?'再玩一次，拍立得可以翻面。':''}</p><button class="go" data-a="again">回到那天下班</button><p class="fine">如果故事讓你想到自己或身邊的人，找信任的人或醫師聊聊，是很好的開始。</p></div>`,S.e=='grad'?'fin grad':'fin room')}};
+ fin(){const e=END[S.e],n=foundEnds();return full(`${S.e=='grad'?`<div class="meet">${doll('yuan','calm')}</div>`:''}<div class="sail end"><p>結局</p><h1>${e[0]}</h1><p class="goal">${e[1]}</p>${S.x?`<p class="times"><span>去了</span><b>${S.x} 次</b></p>`:''}${hint()?`<p class="hint">${hint()}</p>`:''}${proof(S.ev2.length?'宵':'她',S.ev)}${proof('琉璃',S.ev2)}<p class="fine">看過 ${n} / ${TOTAL} 種結局。${n<TOTAL?'下次換一種方式對她，結果會不一樣。':'你全部都看過了。'}${P.runs==1&&S.x?'再玩一次，拍立得可以翻面。':''}</p>${gift()?`<p class="gift">${gift()}</p>`:''}<button class="go" data-a="again">回到那天下班</button><p class="fine">如果故事讓你想到自己或身邊的人，找信任的人或醫師聊聊，是很好的開始。</p></div>`,S.e=='grad'?'fin grad':'fin room')}};

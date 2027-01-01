@@ -4,8 +4,8 @@
 const jump=(k,v,more={})=>()=>{S={...fresh(),v,m:'calm',n:5,...more};play(k)};
 const title=ends=>()=>{P={...P,ends,runs:ends.length};S=fresh()};
 const GROUPS=[
- ['標題頁',[['沒玩過',()=>{P={lang:P.lang,vol:P.vol,runs:0};seen.clear();try{localStorage.removeItem(READ)}catch{}S=fresh()}],['看過 3 種',title(Object.keys(END).slice(0,3))],['全部看過（彩蛋）',title(Object.keys(END))]]],
- ['直接看結局',Object.entries(END).map(([k,e])=>[e[0],()=>{S={...fresh(),ph:'fin',e:k,x:k=='shore'?0:16,to:k=='ruri'?'ruri':'',ev:k=='shore'?[]:['她記得我的位子','她記得我都點什麼'],ev2:k=='ruri'?['她記得我的位子']:[]};P.ends=[...new Set([...(P.ends||[]),k])];P.runs++}])],
+ ['標題頁',[['沒玩過',()=>{P={lang:P.lang,vol:P.vol,runs:0};seen.clear();try{localStorage.removeItem(READ);localStorage.removeItem(KEY)}catch{}S=fresh()}],['只看過直接回家',title(['shore'])],['走完第一輪（宵出現）',title(['gone'])],['到家跟我說（換衣服）',title(['gone','grad'])],['換推了喔（琉璃）',title(['gone','grad','ruri'])],['全部看過（兩個人）',title(Object.keys(END))]]],
+ ['直接看結局',Object.entries(END).map(([k,e])=>[e[0],()=>{S={...fresh(),ph:'fin',e:k,x:k=='shore'?0:16,to:k=='ruri'?'ruri':'',ev:k=='shore'?[]:['她記得我的位子','她記得我都點什麼'],ev2:k=='ruri'?['她記得我的位子']:[]};S.first=!(P.ends||[]).includes(k);P.ends=[...new Set([...(P.ends||[]),k])];P.runs++}])],
  ['跳到這一段',[['第 1 次去',jump('work','desk')],['等餐、畫蛋包飯',jump('order','yuzu')],['拍拍立得',jump('cheki','yuzu')],['半夜的限動',jump('night','ig',{ig:'chat'})],['第 8 次，下雨',jump('v8','street')],['第 10 次以後',jump('mid','shop0')],
   ['她問你為什麼來',jump('v15','street')],['告白以後',jump('conf','yuzu',{love:1})],['她說要離職',jump('eGrad','yuzu')],['約會',jump('date2','date')],['買琉璃的拍立得',jump('rCheki','hiyo',{to:'ruri'})]]],
 ];

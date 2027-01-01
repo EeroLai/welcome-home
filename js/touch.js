@@ -1,5 +1,5 @@
 // ===== 點標題頁的人 =====
-// 全通關以後，點一下宵或琉璃，她就換表情、擺手勢、講一句話。
+// 標題頁有人的時候（view.js 的 onTitle），點一下宵或琉璃，她就換表情、擺手勢、講一句話。
 // 每個人 18 種表情都要有（simulate.js 會檢查），洗牌以後輪流出現，全部看過才重來。
 // [表情, 手勢, 台詞]。台詞可以用劇情裡講過的。新的要加進 tools/voice-lines.txt（日文語音）和 js/en.js 的 EN_SAY
 const TOUCH={
@@ -67,7 +67,7 @@ const touchDoll=(n,line)=>{
  openBubble(who,touchText(who,mood,text),me.face());bubbleEnd=setTimeout(closeBubble,sec*1000);warmNext(id);
 };
 app.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');if(b){if(b.matches('.guests *')){closeBubble();Sound.speak()}return}
+ const b=e.target.closest('[data-a]');if(b){if(b.matches('.guests *,.count')){closeBubble();Sound.speak()}return}
  if(S.ph!='start'||e.target.closest('button,a,input'))return;
  const n=[Doll,...(partner?[partner]:[])].findIndex((d,i)=>app.querySelectorAll('.duo .doll')[i]&&d.hit(e.clientX,e.clientY));
  if(n>=0)touchDoll(n);

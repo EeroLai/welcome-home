@@ -100,7 +100,14 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .heard::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:2px;background:var(--pink)}
 .langs.away{visibility:hidden}
 @keyframes heard{from{opacity:0;transform:translateY(6px)}}
-.tally{display:inline-block;margin-left:.5em;white-space:nowrap;letter-spacing:.12em}.tally i{font-style:normal;color:#6d5569}.tally .on{color:var(--pink)}
+.count{justify-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:0 .6em;min-height:44px;margin:-6px 0 -8px;padding:0 2px;background:none;color:#e9dbe6;font-size:14px;font-weight:700;text-align:left}
+.count>span:first-child{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#f7b6cb80}
+.gift{font-size:16px;font-weight:700;color:var(--pink)}
+.ends{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.ends li{display:grid;gap:2px;padding:10px 16px;border-radius:10px;background:#241a28b3;box-shadow:inset 0 0 0 1px #ffffff1c;font-size:15px;color:#b9a6b8}
+.ends b{font-family:var(--serif);font-size:18px;font-weight:900}
+.ends .on{background:#f7b6cb24;box-shadow:inset 0 0 0 1px #f7b6cb80;color:#f3e6ee}.ends .on b{color:var(--pink)}
+.tally{display:inline-block;white-space:nowrap;letter-spacing:.12em}.tally i{font-style:normal;color:#6d5569}.tally .on{color:var(--pink)}
 .guests{position:absolute;z-index:2;left:max(12px,var(--safe-l));top:calc(10px + var(--safe-t));display:flex;gap:8px}
 .guests button{min-height:44px;padding:0 14px;border-radius:22px;background:#241a28cc;color:#f3e6ee;font-size:14px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
 .title{position:relative;z-index:1;min-height:100%;display:grid;gap:14px;align-content:end;padding:30px max(20px,var(--safe-l)) calc(26px + var(--safe-b))}
@@ -321,3 +328,7 @@ button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 /* 標題頁兩個人：矮的手機站高一點，下面才放得下她們講的話；很小的手機橫放，標題縮小，不要碰到臉 */
 @media (orientation:portrait) and (max-height:720px){.duo.both .doll{top:15%}.duo.both .doll+.doll{top:12%}}
 @media (orientation:landscape) and (max-width:740px) and (max-height:500px){#full .hero:has(.both)~.title h1{font-size:30px}}
+@media (min-aspect-ratio:1/1){.ends{grid-template-columns:1fr 1fr}}
+/* 很矮的手機橫放：標題頁擠一點，左上角的按鈕才不會碰到語言 */
+@media (min-aspect-ratio:1/1) and (max-height:360px){#full .title{gap:4px;padding-bottom:calc(8px + var(--safe-b))}.guests{top:calc(5px + var(--safe-t))}}
+#full.list h2{justify-self:start;margin-right:56px}

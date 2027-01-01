@@ -11,12 +11,13 @@ const PAGES={sched:'alarm',sail:'next',home:'end'},spot=()=>S.ph=='talk'&&S.now?
 const isRead=()=>{const t=spot();return!!t&&seen.has(codeOf(t))},quick=()=>!!P.skip&&isRead();
 // 離開那一句才算看過，不然重新整理會漏看
 const markRead=()=>{const t=spot();if(!t||isRead())return;seen.add(codeOf(t));try{localStorage.setItem(READ,[...seen].join(' '))}catch{}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...P,S}))}catch{}};
+// 在標題頁換語言、換衣服的時候，上次玩到一半的地方要留著
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...P,S:S.ph=='start'?get().S:S}))}catch{}};
 const fresh=()=>({ph:'start',q:[],now:null,v:'street',m:'fake',g:0,c:0,pr:0,no:0,w:{},wn:0,ev:[],ev2:[],to:'',x:1,t:'',flip:0,day:1,i:0});
 let S=fresh();const ng=()=>P.runs>0,$=n=>'$'+n.toLocaleString('en-US'),el=i=>document.getElementById(i),app=el('app');
 // 旁白一開頭講到時間，手機上的時鐘就跟著改。離開手機畫面就清掉
 const clock=(text,o)=>{const m=/^(?:(早上|上午|中午|下午|晚上) )?(\d{1,2}:\d\d)/.exec(text);return o.t||(m?[m[1],m[2]].filter(Boolean).join(' '):o.v&&o.v!='ig'?'':S.t||'')};
-const step=()=>{markRead();S.i=(S.i||0)+1;S.auto=0;const n=S.q.shift();if(!n)return;if(n.end){S.ph='fin';S.now=null;S.e=n.end;S.x=n.x;P.runs++;P.ends=[...new Set([...(P.ends||[]),n.end])];return}if(n.go){S.ph=n.go;if(n.v)S.v=n.v;S.now=null;return}if(n.ch){S.ch=n.ch;S.ph='choose';return}
+const step=()=>{markRead();S.i=(S.i||0)+1;S.auto=0;const n=S.q.shift();if(!n)return;if(n.end){S.ph='fin';S.now=null;S.e=n.end;S.x=n.x;P.runs++;S.first=!(P.ends||[]).includes(n.end);P.ends=[...new Set([...(P.ends||[]),n.end])];return}if(n.go){S.ph=n.go;if(n.v)S.v=n.v;S.now=null;return}if(n.ch){S.ch=n.ch;S.ph='choose';return}
  const o=n[2]||{};S.ph='talk';S.now=[n[0],n[1]];S.t=clock(n[1],o);S.auto=o.a?1:0;S.p=o.p||'';if(o.v)S.v=o.v;if('b'in o)S.b=o.b;if(o.m)S.m=o.m;for(const k of['ig','sl','n','rd','hrt','lab','ty'])if(k in o)S[k]=o[k];if(o.d){S.dm=[...(S.dm||[]),[...o.d,S.t,o.re||'']];S.rd=0;S.hrt=0;S.ig='chat'}if(o.c)S.c+=o.c;if(o.x)S.x=o.x;if(o.k){S.km=[...(S.km||[]),[...o.k,S.t]];S.ig='kai'}if(o.w){S.nm=[...(S.nm||[]),[...o.w,S.t]];S.ig='newc'}const ev=S.to?S.ev2:S.ev;if(o.g&&!ev.includes(o.g))ev.push(o.g)};
 const qs=k=>typeof Q[k]=='function'?Q[k]():Q[k];const play=k=>{S.q=[...qs(k)];step()};
 // 「你陷進去了」一行一行出現，這段時間內按了不算，才不會被連按跳掉。跟 style.css 的 .slow 一致
@@ -32,8 +33,8 @@ const render=same=>{const old=new Map([...app.querySelectorAll('[data-keep]')].m
  if(second||partner)Partner().mount(second)};
 const A={
  new(){S=fresh();S.q=[...Q.open,{go:'where'}];step()},cont(){S={...fresh(),...get().S}},step,none(){},again(){S=fresh()},
- // 全通關的標題頁：換衣服、換人
- wear(){P.title={...P.title,wear:P.title?.wear=='casual'?'maid':'casual'}},guest(){const l=['yoi','ruri','both'];P.title={...P.title,who:l[(l.indexOf(P.title?.who||'yoi')+1)%3]}},
+ // 標題頁：看過的結局、換衣服、換人
+ ends(){S.list=1},wear(){P.title={...P.title,wear:onTitle().wear=='casual'?'maid':'casual'}},guest(){const{all,who}=onTitle();P.title={...P.title,who:all[(all.indexOf(who)+1)%all.length]}},
  to(v){if(v=='home')return play('shore');
   const pre={eat:[[_,'你吃了一碗滷肉飯，加一顆蛋。'],[_,'吃完才七點半。'],[_,'你想說散步一下，就散步到了店門口。']],cafe:[[_,'你走得比平常快一點。']]}[v];
   const q=[...Q.off];if(v=='eat'){const i=q.findIndex(n=>n[1]=='你坐下來，點了平常點的東西。');q.splice(i,3,[_,'你其實很飽。你點了一杯冰紅茶。',{v:'shop0'}],[_,'冰塊融得很慢。你等它融完。'],[_,'四十分鐘後，你結帳了。',{c:150}]);const j=q.findIndex(n=>n[1]=='「今天比較早耶。」');q[j]=[H,'「今天只喝飲料喔？」',{v:'hiyo',m:'calm'}];q[j+1]=[U,'「剛吃飽。」'];q.splice(j+2,1,[_,'你自己也覺得有點奇怪。',{v:'street'}])}
@@ -43,7 +44,8 @@ const A={
  do(k){const x=W[k];S.wk=k;S.no+=x.no||0;S.q=[...x.a,Q.food[0],...x.b,...Q.food.slice(1)];step()},
  flip(){S.flip=!S.flip},keep(){S.card=note();play('bye')},end(){play('run')}};
 
-app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!mixer.hidden)return openMixer(false);if(!b||b.disabled)return;if(quick())return setSkip(0);if(held())return;Sound.fx(b.dataset.a=='flip'?'flip':['alarm','end'].includes(b.dataset.a)?'beep':b.matches('.opt,.go')?'tap':'');A[b.dataset.a](b.dataset.v);save();draw();el('full')?.scrollTo(0,0)});
+// 跳過的時候點畫面會停下來。「明天見」「設鬧鐘」這種只有一個按鈕的頁面不算，按了就往下走，繼續跳過
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!mixer.hidden)return openMixer(false);if(!b||b.disabled)return;if(quick()&&b.dataset.a!=PAGES[S.ph])return setSkip(0);if(held())return;Sound.fx(b.dataset.a=='flip'?'flip':['alarm','end'].includes(b.dataset.a)?'beep':b.matches('.opt,.go')?'tap':'');A[b.dataset.a](b.dataset.v);save();draw();el('full')?.scrollTo(0,0)});
 // ---------- 右上角：跳過、聲音 ----------
 const skipBtn=el('skip'),soundBtn=el('sound'),mixer=el('mixer'),muteBtn=el('mute');const VOL={tune:70,fx:70,voice:70};
 const tools=()=>{skipBtn.hidden=['start','fin'].includes(S.ph)||!seen.size||!(ng()||P.skip||isRead());skipBtn.setAttribute('aria-pressed',!!P.skip);soundBtn.setAttribute('aria-pressed',!P.mute);muteBtn.setAttribute('aria-pressed',!!P.mute);muteBtn.textContent=T(P.mute?'打開聲音':'全部靜音');mixer.classList.toggle('off',!!P.mute);for(const i of mixer.querySelectorAll('input')){const v={...VOL,...P.vol}[i.name];i.value=v;i.style.setProperty('--v',v+'%');i.nextElementSibling.textContent=v}};
