@@ -26,7 +26,8 @@ const VW={cafe0,cafe,date:()=>out('date','cafe',[270,80,380,619],[250,80,1100,61
  book:()=>`<div class="bg memo" data-keep="book">${pic('shop')}<div><p>靠窗　不加糖<br>三號桌　怕燙<br>兩年的　要聊棒球<br>老位子　蛋包飯<br>冰紅茶　不吃洋蔥<br>新客人　怕生</p></div></div>`,ig:()=>`<div class="ig">${IG[S.ig||'feed']()}</div>`,
  // 每張歪的角度和位置。最後一張寫什麼由劇本決定
  stack:()=>`<div class="stk">${(S.to?PILE_RURI:S.sl?PILE_LATE:PILE).slice(0,S.n||2).map((of,i)=>`<div style="--r:${[-7,5,-3,8,-6][i]}deg;--x:${[4,42,10,46,26][i]}%;--y:${[2,6,30,36,48][i]}%">${card(of()[0],{...of()[1],seed:i*5+(S.to?80:S.sl?40:0)})}</div>`).join('')}</div>`,yuzu:()=>near('yuzu',S.m),hiyo:()=>near('hiyo',S.m),shop0:()=>hall('shop0',[1152,190,448,640],FULL),
- shop1:()=>hall('shop1',[1152,190,448,640],[560,190,1040,585],doll('yuzu','away',{light:'room',act:'talk',x:isWide()?'40%':'30%'})),
+ // 她在別桌的時候，你這邊就看不到她，只看得到別桌的客人
+ shop1:()=>hall('shop1',[1152,190,448,640],[560,190,1040,585]),
  shop2:()=>hall('shop2',[70,190,448,640],[0,190,1040,585],doll('yuzu','blank',{light:'room',x:isWide()?'57%':'63%'}),'xMin'),
  street:()=>street(),
  door:()=>scenery('door'),
@@ -43,8 +44,15 @@ const full=(h,c='')=>`<div id="full" class="${c}">${h}</div>`;
 const hint=()=>({swap:'說出來不是錯。說完以後怎麼做，她一直有在看。',gone:S.nk&&S.nk!='slept'?'那則限動，你有看到。她其實看得到誰看過。':'週三的半夜，她發過一則限動。你那時候睡著了。',hund:'你沒有走，也沒有往前。',ruri:'宵不在的那天，你馬上就找了別人。'})[S.e]||'';
 const TOTAL=Object.keys(END).length;
 const proof=(who,list)=>list.length?`<div class="evi"><p>你以為${who}喜歡你的證據</p><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'';
+// 七種結局都看過，標題頁就會有人，會跟著游標看。預設是宵一個人穿女僕裝，可以換衣服（只有宵有日常服）、換人
+const allSeen=()=>Object.keys(END).every(k=>(P.ends||[]).includes(k));
+const guests=()=>{
+  const{who='yoi',wear='maid'}=P.title||{},yoi=doll(wear=='maid'?'yuzu':'yuan','soft',{watch:1,light:'room'}),ruri=doll('hiyo','fake',{watch:1,light:'room'});
+  return`<div class="duo ${who}">${{yoi,ruri,both:yoi+ruri}[who]}</div>`;
+};
+const guestButtons=()=>`<div class="guests">${P.title?.who=='ruri'?'':'<button data-a="wear">換衣服</button>'}<button data-a="guest">換人</button></div>`;
 const V={
- start(){const s=get().S;return full(`<div class="hero">${VW.street()}</div><div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}<p class="fine">約 10 分鐘，${TOTAL} 種結局。</p><p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
+ start(){const s=get().S;return full(`<div class="hero">${VW.street()}${allSeen()?guests():''}</div>${allSeen()?guestButtons():''}<div class="title"><div class="langs">${langButtons()}</div><h1>歡迎回來</h1><p>${ng()?'再過一次。這次，你會看到多一點。':'你是一個普通的上班族。最近比較常去一間女僕店。'}</p><button class="go" data-a="new">下班</button>${s&&!['start','fin'].includes(s.ph)?'<button class="opt" data-a="cont">繼續上次的地方</button>':''}<p class="fine">約 10 分鐘，${TOTAL} 種結局。</p><p class="fine credit">語音　<span>VOICEVOX:冥鳴ひまり</span>　<span>VOICEVOX:春日部つむぎ</span></p></div>`,'start')},
  talk(){return scene('button',`${line(S.now)}${S.auto?'':`<span class="more">${S.i<=4?'<i class="touch">點一下繼續</i><i class="mouse">點一下，或按空白鍵</i>':''}</span>`}`).replace('class="screen"','class="screen tap"')},
  choose(){return box(line(S.now),picks(opts().map((o,j)=>['pick',j,o[0]])))},
  where(){return box('<p>要去哪裡？</p>',picks([['to','home','回家'],['to','eat','去吃飯'],['to','cafe','女僕店']]))},

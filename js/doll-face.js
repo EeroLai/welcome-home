@@ -23,7 +23,7 @@ const MOODS={
   tease:{lid:.55,shade:.9,browY:-.35,cock:1.3,curve:.75,mw:.8,gx:2,nod:3,tilt:-.02,say:{m:.45,mw:.74}},
   shy:{lid:.76,blush:1,brow:.16,gx:-13,gy:6,curve:.5,mw:.6,tilt:-.035,nod:8,blink:2.2,say:{m:.42,mw:.58,mc:-.2}},
   wow:{lid:1.3,browY:1.3,m:.8,mw:.56,mc:-.3,nod:-4,after:{lid:1.24,browY:1.1,m:.3,mw:.5,mc:-.3}},
-  think:{gx:13,gy:-4,lid:1.02,browY:.5,cock:.5,curve:.1,mw:.62,tilt:.045,say:{m:.42,mw:.6,mc:-.55}},
+  think:{gx:8,gy:3,lid:.9,browY:.5,cock:.5,curve:.1,mw:.62,tilt:.045,say:{m:.42,mw:.6,mc:-.55}},
   serious:{lid:.8,browY:-.5,curve:-.1,mw:.7,nod:2,blink:6,say:{m:.4,mw:.62,mc:-1}},
   // 累、低落、不安。動作要小，但是臉看得出來
   tired:{lid:.62,curve:.1,brow:.11,mw:.76,nod:7,gy:3,blink:2.6,say:{m:.34,mw:.68,mc:-.8}},
@@ -76,8 +76,13 @@ const speechOf=(text,mood,lips='')=>{
 // 這一刻的臉。t 是開始講以後幾秒
 const SILENT={beats:[],accents:[],end:0};
 const BABBLE=.15; // 在別桌跟客人聊天的時候，聽不到內容，嘴巴一直動
-const faceAt=(mood,speech,t)=>{
+// 想事情的時候眼睛會左看右看，最後看回你，然後再想。[看哪裡, 停幾秒]
+const ROAM={think:[[8,1.7],[-8,1.9],[6,1.5],[0,2.6]]};
+const roamAt=(steps,t)=>{let left=Math.max(0,t)%steps.reduce((n,s)=>n+s[1],0);return steps.find(s=>(left-=s[1])<0)?.[0]??0};
+// kept 是這個表情維持多久了。換下一句、跳出選項的時候，眼睛要接著看，不要重來
+const faceAt=(mood,speech,t,kept=t)=>{
   const endless=mood=='away',talking=endless||t<speech.end,now=faceOf(mood,talking?'say':'after');
+  if(ROAM[mood])now.gx=roamAt(ROAM[mood],kept);
   const on=speech.accents.filter(a=>t>=a.at&&t<a.at+a.face.keep).at(-1)?.face,add=on?.add||{};
   const face={...now,...Object.fromEntries(Object.entries(add).map(([k,v])=>[k,now[k]+v])),...on?.set};
   if(!talking)return{...face,talking};

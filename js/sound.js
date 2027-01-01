@@ -3,7 +3,7 @@
 // 檔案在 assets/audio/，由 tools/build-audio.py 產生。[音量, 一圈幾秒]。檔案前後各多留了一小段，所以一圈的長度要另外寫，改了曲子的速度這裡也要改
 const TUNES={shop:[.34,53.3333],ruri:[.34,45.7143],late:[.44,58.1818],rain:[.42,54.8571],night:[.5,32],date:[.42,68.5714]},AMBS={rainfall:[.3,12]};
 // 音效的音量
-const FX={bell:.34,shutter:.75,msg:.3,send:.4,tap:.28,beep:.12,alarm:.22,plate:.45,water:.3,pen:.2,flip:.4,sink:.5};
+const FX={bell:.34,shutter:.75,msg:.3,send:.4,tap:.28,beep:.12,alarm:.22,plate:.45,water:.11,pen:.2,flip:.4,sink:.5};
 // 哪一句要配什麼音效。開門（場景變成 door）和收發訊息不用寫，會自動有
 const FX_CUES=[[/^喀嚓/,'shutter'],[/手機亮了一下/,'msg'],[/愛心。?$/,'msg','hrt'],[/鬧鐘(還是)?響了/,'alarm'],[/久等了|蛋包飯(也來了|送來)|^咖啡來了/,'plate'],[/幫你加水|加完水|把水加滿/,'water'],[/刷卡，上車/,'beep'],[/低頭寫|寫得很(快|慢)|一邊寫|寫了一行|寫了四次/,'pen']];
 const tuneOf=s=>s.ph=='sail'?'':s.ph=='start'?'night':s.b||'';
@@ -52,6 +52,9 @@ const Sound=(()=>{
    if(!same){if(quick)hush();else{if(was)fx(fxOf(was,s));say(lineOf(s),s.v=='door'?.5:1);ahead(s)}}was={ph:s.ph,v:s.v,dm:s.dm,km:s.km,nm:s.nm}},
   // 嘴巴要照著動的嘴型。沒有開語音就是空的，嘴巴照字數動
   lips:s=>ctx&&!muted&&level.voice?lineOf(s)?.[1]||'':'',
+  // 標題頁點她的時候講的話。給空的就是不要再講。回傳嘴型
+  speak(v){if(saying||v)say(v);return v&&ctx&&!muted&&level.voice?v[1]:''},
+  warm(v){if(v&&ctx&&!muted&&level.voice)load(v[0],'voice')},
   sample:s=>say(lineOf(s)||voiceOf(...SAMPLE)),
   mute(on){muted=on;if(on){if(ctx){hush();for(const ch of['tune','amb']){play[ch].src?.stop();play[ch]={}}ctx.suspend()}}else wake()},
   // 音量 0 到 100。環境聲（雨）跟著音效

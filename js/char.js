@@ -6,4 +6,4 @@ const girl=(who,mood)=>`<svg x="-90" y="0" width="780" height="900" viewBox="-90
 // 會動的角色放在這裡，由 Doll.mount 接手
 const DOLL_OF={yuzu:'sho',hiyo:'ruri',yuan:'yuan'};
 // light 是店裡的光（room、rain），x 是遠一點的時候站在畫面的哪裡
-const doll=(who,mood,{light='',x='',act=''}={})=>`<div class="doll${x?' far':''}" data-who="${DOLL_OF[who]}" data-mood="${mood}" data-light="${light}" data-act="${act}"${x?` style="--x:${x}"`:''}></div>`;
+const doll=(who,mood,{light='',x='',act='',watch=0}={})=>`<div class="doll${x?' far':''}" data-who="${DOLL_OF[who]}" data-mood="${mood}" data-light="${light}" data-act="${act}"${watch?' data-watch':''}${x?` style="--x:${x}"`:''}></div>`;

@@ -25,10 +25,13 @@ let last='',tm;const draw=()=>{clearTimeout(tm);const fast=quick();if(fast)tm=se
 // 換畫面。同一個背景不重畫，角色的畫布交給 Doll
 const render=same=>{const old=new Map([...app.querySelectorAll('[data-keep]')].map(n=>[n.dataset.keep,n]));app.innerHTML=toLang(V[S.ph]());Snap.mount(app);
  app.querySelectorAll('[data-keep]').forEach(n=>{const o=old.get(n.dataset.keep);if(o)n.replaceWith(o)});
- const slot=app.querySelector('.doll'),hers=S.now&&S.now[0]==({sho:Y,yuan:Y,ruri:H})[slot?.dataset.who];
- Doll.mount(slot,S.ph=='talk'&&!same&&hers?S.now[1]:'',S.p||slot?.dataset.act||(hers?actFor(slot.dataset.mood,S.now[1]):'rest'),Sound.lips(S))};
+ const[slot,second]=app.querySelectorAll('.doll'),hers=S.now&&S.now[0]==({sho:Y,yuan:Y,ruri:H})[slot?.dataset.who];
+ Doll.mount(slot,S.ph=='talk'&&!same&&hers?S.now[1]:'',S.p||slot?.dataset.act||(hers?actFor(slot.dataset.mood,S.now[1]):'rest'),Sound.lips(S));
+ if(second||partner)Partner().mount(second)};
 const A={
  new(){S=fresh();S.q=[...Q.open,{go:'where'}];step()},cont(){S={...fresh(),...get().S}},step,none(){},again(){S=fresh()},
+ // 全通關的標題頁：換衣服、換人
+ wear(){P.title={...P.title,wear:P.title?.wear=='casual'?'maid':'casual'}},guest(){const l=['yoi','ruri','both'];P.title={...P.title,who:l[(l.indexOf(P.title?.who||'yoi')+1)%3]}},
  to(v){if(v=='home')return play('shore');
   const pre={eat:[[_,'你吃了一碗滷肉飯，加一顆蛋。'],[_,'吃完才七點半。'],[_,'你想說散步一下，就散步到了店門口。']],cafe:[[_,'你走得比平常快一點。']]}[v];
   const q=[...Q.off];if(v=='eat'){const i=q.findIndex(n=>n[1]=='你坐下來，點了平常點的東西。');q.splice(i,3,[_,'你其實很飽。你點了一杯冰紅茶。',{v:'shop0'}],[_,'冰塊融得很慢。你等它融完。'],[_,'四十分鐘後，你結帳了。',{c:150}]);const j=q.findIndex(n=>n[1]=='「今天比較早耶。」');q[j]=[H,'「今天只喝飲料喔？」',{v:'hiyo',m:'calm'}];q[j+1]=[U,'「剛吃飽。」'];q.splice(j+2,1,[_,'你自己也覺得有點奇怪。',{v:'street'}])}
